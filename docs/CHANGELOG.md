@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- [新功能] 每日个股分析可通过 `--daily-stock-csv PATH` 保存原版七列 CSV，GitHub Actions 会提交更新。详见 [每日个股 CSV](daily-stock-csv.md)。
+
 <!-- 新条目格式：- [类型] 描述（类型取值：新功能/改进/修复/文档/测试/chore）-->
 
 ## [3.35.0] - 2026-11-16

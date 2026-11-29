@@ -331,6 +331,12 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        '--daily-stock-csv',
+        type=Path,
+        help='将成功的个股分析结果保存到指定的每日 CSV 文件'
+    )
+
+    parser.add_argument(
         '--stocks',
         type=str,
         help='指定要分析的股票代码，逗号分隔（覆盖配置文件）；支持已登记指数：sh/sz 前缀（如 sh000016）或 .CSI alias（如 000300.CSI、930955.CSI）'
@@ -1132,6 +1138,8 @@ def run_full_analysis(
                 analysis_targets=analysis_targets,
             )
 
+        analysis_completed_at = datetime.now(timezone.utc)
+
         if should_use_daily_market_context and not market_context_summary:
             (
                 market_context_summary,
@@ -1344,6 +1352,15 @@ def run_full_analysis(
 
         except Exception as e:
             logger.error(f"飞书文档生成失败: {e}")
+
+        daily_stock_csv = getattr(args, "daily_stock_csv", None)
+        if daily_stock_csv and results and not args.dry_run:
+            from src.services.daily_stock_csv import append_daily_stock_records
+
+            added = append_daily_stock_records(
+                daily_stock_csv, results, recorded_at=analysis_completed_at,
+            )
+            logger.info("每日个股 CSV 新增 %s 条记录：%s", added, daily_stock_csv)
 
         final_result = (
             deferred_failure_result

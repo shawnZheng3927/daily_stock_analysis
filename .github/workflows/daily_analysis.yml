@@ -1,0 +1,29 @@
+name: 每日股票分析（兼容旧版手动入口）
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 运行模式
+        required: true
+        default: full
+        type: choice
+        options:
+          - full
+          - market-only
+          - stocks-only
+      force_run:
+        description: 强制运行（跳过交易日检查）
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  analyze:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/00-daily-analysis.yml
+    with:
+      mode: ${{ inputs.mode }}
+      force_run: ${{ inputs.force_run }}
+    secrets: inherit
